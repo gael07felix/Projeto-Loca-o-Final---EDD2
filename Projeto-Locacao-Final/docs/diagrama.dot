@@ -1,0 +1,18 @@
+digraph UML {
+  graph [fontname="Arial", bgcolor="white", label="Projeto Locação — Diagrama de Classes", labelloc="t", fontsize=20, nodesep=0.6, ranksep=0.9];
+  node [shape=record, fontname="Arial", fontsize=11, style=filled, fillcolor="#F7FAFC", color="#334155", margin="0.16,0.12"];
+  edge [color="#64748B", fontname="Arial", fontsize=9, arrowsize=0.8];
+  Locadora [label="{Locadora|− tipos: Dictionary\l− equipamentos: Dictionary\l− filas: Dictionary\<int, Queue\<string\>\>\l− contratos: Dictionary\l|+ CadastrarTipo()\l+ CadastrarEquipamento()\l+ RegistrarContrato()\l+ LiberarContrato()\l+ DevolverProximo()\l}", fillcolor="#DBEAFE"];
+  Tipo [label="{TipoEquipamento|+ Id: int\l+ Descricao: string\l+ ValorDiaria: decimal\l}"];
+  Equipamento [label="{Equipamento|+ Patrimonio: string\l+ TipoId: int\l+ Avariado: bool\l+ EmLocacao: bool\l}"];
+  Contrato [label="{ContratoLocacao|+ Numero: int\l+ Cliente: string\l+ DataSaida: DateOnly\l+ DataRetornoPrevisto: DateOnly\l+ Situacao: SituacaoContrato\l+ Solicitacoes: List\l+ ItensLiberados: Stack\<string\>\l}"];
+  Item [label="{ItemSolicitado|+ TipoId: int\l+ Quantidade: int\l}"];
+  Persistencia [label="{Persistencia|+ Carregar()\l+ Salvar()\l}",fillcolor="#F1F5F9"];
+  Locadora -> Tipo [label="gerencia 0..*", arrowhead=odiamond];
+  Tipo -> Equipamento [label="contém 0..*", arrowhead=odiamond];
+  Locadora -> Contrato [label="controla 0..*", arrowhead=odiamond];
+  Contrato -> Item [label="solicita 1..*", arrowhead=diamond];
+  Item -> Tipo [label="referencia", style=dashed];
+  Contrato -> Equipamento [label="pilha LIFO", style=dashed, constraint=false];
+  Persistencia -> Locadora [label="salva/carrega", style=dashed];
+}

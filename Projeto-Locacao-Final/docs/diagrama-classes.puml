@@ -1,0 +1,63 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+title Projeto Locação - Diagrama de Classes
+
+class Locadora {
+ - tipos: Dictionary<int, TipoEquipamento>
+ - equipamentos: Dictionary<string, Equipamento>
+ - filas: Dictionary<int, Queue<string>>
+ - contratos: Dictionary<int, ContratoLocacao>
+ + CadastrarTipo(descricao, valorDiaria)
+ + CadastrarEquipamento(tipoId, patrimonio, avariado)
+ + RegistrarContrato(cliente, saida, retorno, solicitacoes)
+ + LiberarContrato(numero)
+ + DevolverProximo(numero, avariado, dataEfetiva)
+ + ValorPrevistoContrato(numero)
+}
+class TipoEquipamento {
+ + Id: int
+ + Descricao: string
+ + ValorDiaria: decimal
+}
+class Equipamento {
+ + Patrimonio: string
+ + TipoId: int
+ + Avariado: bool
+ + EmLocacao: bool
+}
+class ItemSolicitado {
+ + TipoId: int
+ + Quantidade: int
+}
+class ContratoLocacao {
+ + Numero: int
+ + Cliente: string
+ + DataSaida: DateOnly
+ + DataRetornoPrevisto: DateOnly
+ + Situacao: SituacaoContrato
+ + Solicitacoes: List<ItemSolicitado>
+ + ItensLiberados: Stack<string>
+}
+enum SituacaoContrato {
+ Pendente
+ Liberado
+}
+class Persistencia {
+ + Carregar(caminho): Locadora
+ + Salvar(caminho, locadora)
+}
+Locadora "1" o-- "0..*" TipoEquipamento : catálogo
+TipoEquipamento "1" -- "0..*" Equipamento : itens
+Locadora "1" o-- "0..*" ContratoLocacao : ativos
+ContratoLocacao "1" *-- "1..*" ItemSolicitado : solicitações
+ItemSolicitado "*" --> "1" TipoEquipamento : tipo
+ContratoLocacao --> SituacaoContrato
+ContratoLocacao ..> Equipamento : pilha de patrimônios
+Locadora ..> Persistencia : salva/carrega
+note right of Locadora
+ Queue<string>: FIFO, por tipo
+ Stack<string>: LIFO, por contrato
+end note
+@enduml
